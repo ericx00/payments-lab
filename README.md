@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ericx00/payments-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/ericx00/payments-lab/actions/workflows/ci.yml)
 
-**Live demo:** LIVE_URL (Paystack test mode, no real money moves)
+**Live demo:** https://payments-lab-five.vercel.app (Paystack test mode, no real money moves)
 
 A Paystack checkout built the way a production payment system has to be, plus a chaos lab that attacks it live. Click "Run all scenarios" on the demo and watch nine real failure modes (duplicate, forged, replayed and racing webhooks, a provider outage, a short payment) hit the same code and database as the checkout, with the ledger checked at the end.
 
