@@ -150,11 +150,11 @@ p {
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 0 var(--s-4);
+  padding-inline: var(--s-4);
 }
 @media (min-width: 48rem) {
   .wrap {
-    padding: 0 var(--s-5);
+    padding-inline: var(--s-5);
   }
 }
 
@@ -230,11 +230,11 @@ p {
 
 main {
   flex: 1;
-  padding: var(--s-6) 0 var(--s-8);
+  padding-block: var(--s-6) var(--s-8);
 }
 @media (min-width: 48rem) {
   main {
-    padding-top: var(--s-7);
+    padding-block-start: var(--s-7);
   }
 }
 main:focus {
@@ -330,7 +330,7 @@ code,
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
   gap: var(--s-3);
   margin: 0 0 var(--s-5);
   padding: 0;
@@ -347,7 +347,7 @@ code,
 }
 .facts dd {
   margin: 0;
-  font-size: var(--t-lg);
+  font-size: var(--t-md);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
