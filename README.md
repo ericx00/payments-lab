@@ -150,6 +150,8 @@ Cost: $0 a month on Vercel Hobby and Supabase Free. The cron runs once a day, th
 
 Next.js 16 (App Router, route handlers, `after()`), React 19, TypeScript, Supabase Postgres, Vitest, GitHub Actions, Vercel.
 
+The interface is plain CSS with design tokens, light and dark themes, and WCAG 2.2 AA contrast for every colour pair. The token and contrast table is in [docs/design.md](docs/design.md).
+
 ## Not in this slice
 
 M-Pesa Daraja (STK push) as a second provider, refunds as reversing journal entries, and a dashboard for `dead` webhook events.

@@ -7,6 +7,7 @@ import { isDbConfigured } from '@/lib/db'
 import { money, when } from '@/lib/format'
 import { withinLimit } from '@/lib/http'
 import { verifyAndCapture } from '@/lib/webhooks'
+import { StatusBadge } from '../../status-badge'
 
 export const metadata: Metadata = { title: 'Order', robots: { index: false } }
 
@@ -46,29 +47,59 @@ export default async function OrderPage({ params }: { params: Promise<{ referenc
   }
 
   const { order, journal, events } = details
+  const NEXT: Record<string, string> = {
+    paid: 'The money is recorded once in the ledger below. Refreshing this page or a late webhook cannot credit it again.',
+    pending: 'Nothing is recorded until the provider confirms the payment. This page asks the provider each time you load it.',
+    failed: 'Nothing was charged and nothing was recorded.',
+    abandoned: 'The payment page was closed before paying. Nothing was charged.',
+    flagged: 'The provider reported a different amount or currency from the order, so nothing was credited.',
+  }
+
   return (
     <>
-      <p>
+      <p className="back">
         <Link href="/">Back to checkout</Link>
       </p>
-      <h1>{HEADLINE[order.status] ?? 'Order'}</h1>
-      <p className="lead">
-        Order <span className="mono">{order.reference}</span> for {money(Number(order.amount), order.currency)} via{' '}
-        {order.provider === 'paystack' ? 'Paystack test mode' : 'the simulator'}.
-      </p>
-      {order.status_reason ? <p className="notice">{order.status_reason}</p> : null}
-      {checkNote ? <p className="notice">{checkNote}</p> : null}
-      {order.status === 'pending' ? (
-        <p>
-          <Link className="button secondary" href={`/orders/${encodeURIComponent(order.reference)}`}>
-            Check again
-          </Link>
+      <div className="status-hero">
+        <StatusBadge status={order.status} />
+        <h1>{HEADLINE[order.status] ?? 'Order'}</h1>
+        <p className="lead">
+          {money(Number(order.amount), order.currency)} via{' '}
+          {order.provider === 'paystack' ? 'Paystack test mode' : 'the simulator'}. Order{' '}
+          <span className="mono">{order.reference}</span>.
         </p>
+        {NEXT[order.status] ? <p className="prose">{NEXT[order.status]}</p> : null}
+      </div>
+      {order.status_reason ? (
+        <div className="notice">
+          <p>{order.status_reason}</p>
+        </div>
       ) : null}
+      {checkNote ? (
+        <div className="notice info" role="status">
+          <p>{checkNote}</p>
+        </div>
+      ) : null}
+      {order.status === 'pending' ? (
+        <div className="actions">
+          <Link className="button" href={`/orders/${encodeURIComponent(order.reference)}`}>
+            Check the payment again
+          </Link>
+        </div>
+      ) : (
+        <div className="actions">
+          <Link className="button secondary" href="/">
+            Make another payment
+          </Link>
+          <Link className="button secondary" href="/lab">
+            Open the chaos lab
+          </Link>
+        </div>
+      )}
 
       <div className="grid grid-2">
-        <section className="table-wrap" aria-labelledby="ledger-h">
-          <h2 id="ledger-h">Ledger entries</h2>
+        <section className="card table-wrap" aria-labelledby="ledger-h">
+          <h2 id="ledger-h" className="card-title">Ledger entries</h2>
           {journal.length === 0 ? (
             <p className="muted">No capture yet. Money is only recorded after the provider confirms it.</p>
           ) : (
@@ -93,12 +124,12 @@ export default async function OrderPage({ params }: { params: Promise<{ referenc
               </tbody>
             </table>
           )}
-          <p className="muted">
+          <p className="muted small after-stack">
             Each capture is two postings that sum to zero: provider clearing is debited and revenue is credited.
           </p>
         </section>
-        <section className="table-wrap" aria-labelledby="events-h">
-          <h2 id="events-h">Webhooks for this order</h2>
+        <section className="card table-wrap" aria-labelledby="events-h">
+          <h2 id="events-h" className="card-title">Webhooks for this order</h2>
           {events.length === 0 ? (
             <p className="muted">None yet. They usually arrive within seconds.</p>
           ) : (
@@ -115,7 +146,7 @@ export default async function OrderPage({ params }: { params: Promise<{ referenc
                   <tr key={e.id}>
                     <td>{when(e.received_at)}</td>
                     <td>
-                      <span className={`status status-${e.status}`}>{e.status}</span>
+                      <StatusBadge status={e.status} />
                     </td>
                     <td>
                       {e.outcome ?? 'waiting'}

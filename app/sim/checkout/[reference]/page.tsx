@@ -4,6 +4,7 @@ import { appContext } from '@/lib/context'
 import { getOrder } from '@/lib/checkout'
 import { isDbConfigured } from '@/lib/db'
 import { money } from '@/lib/format'
+import { SubmitForm } from '../../../submit-form'
 
 export const metadata: Metadata = { title: 'Simulated payment page', robots: { index: false } }
 
@@ -16,39 +17,49 @@ export default async function SimCheckout({ params }: { params: Promise<{ refere
   const action = `/api/sim/${encodeURIComponent(order.reference)}`
 
   return (
-    <>
+    <div className="hosted">
       <div className="sim-banner" role="note">
-        <strong>Simulated payment page.</strong> This stands in for Paystack&apos;s hosted checkout. No card details
-        are asked for and no money moves.
-      </div>
-      <h1>Pay {money(Number(order.amount), order.currency)}</h1>
-      <p className="lead">
-        Order <span className="mono">{order.reference}</span>
-      </p>
-      {order.status !== 'pending' ? (
-        <p className="notice">
-          This order is already {order.status}. <a href={`/orders/${encodeURIComponent(order.reference)}`}>View the order</a>
+        <p>
+          <strong>Simulated payment page.</strong> This stands in for Paystack&apos;s hosted checkout. No card details
+          are asked for and no money moves.
         </p>
-      ) : (
-        <div className="actions">
-          <form method="post" action={action}>
-            <input type="hidden" name="decision" value="approve" />
-            <button className="button" type="submit">
-              Approve payment
-            </button>
-          </form>
-          <form method="post" action={action}>
-            <input type="hidden" name="decision" value="decline" />
-            <button className="button danger" type="submit">
-              Decline payment
-            </button>
-          </form>
-        </div>
-      )}
-      <p className="muted">
-        Approving sends you back to the shop and, at the same time, posts a signed charge.success webhook to the
-        server. Both try to credit the order; the ledger lets exactly one of them do it.
-      </p>
-    </>
+      </div>
+      <section className="card" aria-labelledby="pay-heading">
+        <h1 id="pay-heading">Pay {money(Number(order.amount), order.currency)}</h1>
+        <dl className="line-items">
+          <div>
+            <dt>Order</dt>
+            <dd className="mono">{order.reference}</dd>
+          </div>
+          <div className="total">
+            <dt>Amount</dt>
+            <dd>{money(Number(order.amount), order.currency)}</dd>
+          </div>
+        </dl>
+        {order.status !== 'pending' ? (
+          <div className="notice">
+            <p>
+              This order is already {order.status}.{' '}
+              <a href={`/orders/${encodeURIComponent(order.reference)}`}>View the order</a>
+            </p>
+          </div>
+        ) : (
+          <div className="stack">
+            <SubmitForm action={action} fields={{ decision: 'approve' }} label="Approve payment" pendingLabel="Approving" />
+            <SubmitForm
+              action={action}
+              fields={{ decision: 'decline' }}
+              label="Decline payment"
+              pendingLabel="Declining"
+              variant="danger"
+            />
+          </div>
+        )}
+        <p className="muted small after-stack">
+          Approving sends you back to the shop and, at the same time, posts a signed charge.success webhook to the
+          server. Both try to credit the order, and the ledger lets exactly one of them do it.
+        </p>
+      </section>
+    </div>
   )
 }

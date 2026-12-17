@@ -1,4 +1,5 @@
 import { money, when } from '@/lib/format'
+import { StatusBadge } from './status-badge'
 
 export interface Activity {
   orders: Array<{ reference: string; provider: string; amount: number; currency: string; status: string; created_at: string }>
@@ -17,7 +18,7 @@ export interface Activity {
   invariants: Record<string, number>
 }
 
-const CHECKS: Array<[string, string]> = [
+export const INVARIANT_CHECKS: Array<[string, string]> = [
   ['unbalanced_journals', 'Unbalanced journals'],
   ['orders_captured_twice', 'Orders captured twice'],
   ['paid_without_capture', 'Paid without a capture'],
@@ -27,11 +28,13 @@ const CHECKS: Array<[string, string]> = [
 
 export function ActivityPanel({ activity, currency }: { activity: Activity; currency: string }) {
   const inv = activity.invariants
-  const broken = CHECKS.filter(([k]) => Number(inv[k]) !== 0)
+  const broken = INVARIANT_CHECKS.filter(([k]) => Number(inv[k]) !== 0)
   return (
-    <section aria-labelledby="ledger-heading">
-      <h2 id="ledger-heading">Live ledger</h2>
-      <p className="muted">Real numbers from the database, for checkouts on this site (chaos-lab runs are kept apart).</p>
+    <section className="section" aria-labelledby="ledger-heading">
+      <div className="section-head">
+        <h2 id="ledger-heading">Live ledger</h2>
+        <p>Real numbers from the database for checkouts on this site. Chaos lab runs are kept apart.</p>
+      </div>
       <dl className="stats">
         <div>
           <dt>Orders</dt>
@@ -50,19 +53,21 @@ export function ActivityPanel({ activity, currency }: { activity: Activity; curr
           <dd>{money(Number(inv.revenue ?? 0), currency)}</dd>
         </div>
       </dl>
-      <p>
-        {broken.length === 0 ? (
-          <span className="pass">All 5 ledger invariants hold.</span>
-        ) : (
-          <span className="fail">Invariant broken: {broken.map(([, label]) => label).join(', ')}.</span>
-        )}{' '}
-        <span className="muted">
+      <div className={broken.length === 0 ? 'notice ok' : 'notice error'}>
+        <p>
+          <strong>
+            {broken.length === 0
+              ? `All ${INVARIANT_CHECKS.length} ledger invariants hold.`
+              : `Invariant broken: ${broken.map(([, label]) => label).join(', ')}.`}
+          </strong>
+        </p>
+        <p className="small">
           Every journal balances to zero, no order is captured twice, and paid status always matches the ledger.
-        </span>
-      </p>
+        </p>
+      </div>
 
       <div className="grid grid-2">
-        <div className="table-wrap">
+        <div className="card table-wrap">
           <table>
             <caption>Latest orders</caption>
             <thead>
@@ -79,7 +84,7 @@ export function ActivityPanel({ activity, currency }: { activity: Activity; curr
               {activity.orders.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="muted">
-                    No orders yet. Start one above.
+                    No orders yet. Start one with the Pay button above.
                   </td>
                 </tr>
               ) : (
@@ -92,7 +97,7 @@ export function ActivityPanel({ activity, currency }: { activity: Activity; curr
                     </td>
                     <td>{o.provider === 'paystack' ? 'Paystack' : 'Simulator'}</td>
                     <td>
-                      <span className={`status status-${o.status}`}>{o.status}</span>
+                      <StatusBadge status={o.status} />
                     </td>
                     <td className="num">{money(Number(o.amount), o.currency)}</td>
                   </tr>
@@ -101,7 +106,7 @@ export function ActivityPanel({ activity, currency }: { activity: Activity; curr
             </tbody>
           </table>
         </div>
-        <div className="table-wrap">
+        <div className="card table-wrap">
           <table>
             <caption>Latest webhooks</caption>
             <thead>
@@ -132,7 +137,7 @@ export function ActivityPanel({ activity, currency }: { activity: Activity; curr
                       <span className="muted">{e.outcome ?? 'waiting to be processed'}</span>
                     </td>
                     <td>
-                      <span className={`status status-${e.status}`}>{e.status}</span>
+                      <StatusBadge status={e.status} />
                     </td>
                     <td className="num">{e.attempts}</td>
                     <td className="num">{e.duplicate_deliveries}</td>
@@ -143,7 +148,7 @@ export function ActivityPanel({ activity, currency }: { activity: Activity; curr
           </table>
         </div>
       </div>
-      <p className="muted">
+      <p className="muted small after-stack">
         Last reconciliation: {activity.last_reconcile ? when(activity.last_reconcile.started_at) : 'not run yet'}. It runs
         daily and checks every order still pending with the provider directly.
       </p>
