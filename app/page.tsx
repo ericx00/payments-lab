@@ -32,48 +32,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   const config = readConfig()
   const dbReady = isDbConfigured()
   const activity = dbReady ? await getDb().rpc<Activity>('recent_activity', { p_limit: 6 }).catch(() => null) : null
-  // One key per rendered form: a double submit or a browser resend repeats the same request.
   const idempotencyKey = randomToken(18)
   const price = money(DEMO_ITEM.amount, config.currency)
 
   return (
-    <>
-      <div className="hero">
-        <div>
-          <ul className="eyebrow" aria-label="Highlights">
-            <li>Paystack test mode</li>
-            <li>No real money moves</li>
-          </ul>
-          <h1>Payments that never double-charge</h1>
-          <p className="lead">
-            A Paystack checkout built the way production payment systems need to be: signed webhooks, server-side
-            verification, idempotency keys and an append-only double-entry ledger. A chaos lab then attacks it with
-            duplicate, forged, replayed and racing webhooks.
-          </p>
-          <dl className="facts">
-            <div>
-              <dt>Attacks in the chaos lab</dt>
-              <dd>{SCENARIOS.length}</dd>
-            </div>
-            <div>
-              <dt>Ledger invariants checked</dt>
-              <dd>{INVARIANT_CHECKS.length}</dd>
-            </div>
-            <div>
-              <dt>Captures per order</dt>
-              <dd>At most 1</dd>
-            </div>
-          </dl>
-          <div className="actions">
-            <Link className="button secondary" href="/lab">
-              Open the chaos lab
-            </Link>
-            <a className="button secondary" href={REPO_URL} rel="noopener noreferrer">
-              Read the source code
-            </a>
-          </div>
+    <div className="lab-bench">
+      {/* Station 1: Experiment Controls */}
+      <div className="lab-station lab-station--checkout">
+        <div className="station-label">
+          <span className="station-num">01</span>
+          <span>Experiment: Live Checkout</span>
         </div>
-
         <section className="card checkout" aria-labelledby="buy-heading">
           <div className="card-head">
             <h2 id="buy-heading">Try a payment</h2>
@@ -117,8 +86,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                 ) : null}
               </div>
               <p className="muted small after-stack">
-                The simulator needs no account and behaves like Paystack: it sends you back here and posts a signed
-                webhook to the server at the same time.
+                The simulator needs no account and behaves like Paystack.
               </p>
               {config.paystack.enabled ? (
                 <div className="test-details">
@@ -140,8 +108,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             <div className="paused">
               <h3>Checkout is paused on this deployment</h3>
               <p>
-                Payments switch on once the database key is added to the hosting settings. Until then you can read how
-                a payment gets credited below, or see the same flows pass in the automated tests.
+                Payments switch on once the database key is added to the hosting settings.
               </p>
               <p>
                 <a href={`${REPO_URL}/actions`} rel="noopener noreferrer">
@@ -153,42 +120,79 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         </section>
       </div>
 
-      <section className="section" aria-labelledby="how-heading">
-        <div className="section-head">
-          <h2 id="how-heading">How a payment gets credited</h2>
-          <p>Three paths can credit a payment: the webhook, the redirect back and the reconciler. All five steps make sure only one of them ever does.</p>
+      {/* Station 2: Safety Protocol */}
+      <div className="lab-station lab-station--protocol">
+        <div className="station-label">
+          <span className="station-num">02</span>
+          <span>Protocol: Payment Safety Chain</span>
         </div>
-        <ol className="steps">
-          {STEPS.map(([title, body]) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </li>
+        <div className="protocol-pipeline">
+          {STEPS.map(([title, body], i) => (
+            <div key={title} className="protocol-step">
+              <div className="step-connector" aria-hidden="true">
+                <span className="step-node">{i + 1}</span>
+                {i < STEPS.length - 1 && <span className="step-line" />}
+              </div>
+              <div className="step-content">
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </div>
+            </div>
           ))}
-        </ol>
-      </section>
-
-      <section className="section" aria-labelledby="attacks-heading">
-        <div className="section-head">
-          <h2 id="attacks-heading">What the chaos lab throws at it</h2>
-          <p>Each attack runs live against the same code and database as the checkout, then checks the ledger.</p>
         </div>
-        <ol className="attack-list">
-          {SCENARIOS.map((s, i) => (
-            <li key={s.id}>
-              <span className="num" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span>{s.title}</span>
-            </li>
-          ))}
-        </ol>
-        <Link className="button" href="/lab">
-          Run the chaos lab
-        </Link>
-      </section>
+      </div>
 
-      {activity ? <ActivityPanel activity={activity} currency={config.currency} /> : null}
-    </>
+      {/* Station 3: Chaos Lab */}
+      <div className="lab-station lab-station--chaos">
+        <div className="station-label">
+          <span className="station-num">03</span>
+          <span>Stress Test: Chaos Lab</span>
+        </div>
+        <div className="chaos-specimens">
+          <div className="specimens-header">
+            <h2>What the chaos lab throws at it</h2>
+            <p>Each attack runs live against the same code and database as the checkout.</p>
+          </div>
+          <div className="specimen-grid">
+            {SCENARIOS.map((s, i) => (
+              <div key={s.id} className="specimen">
+                <span className="specimen-id" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="specimen-title">{s.title}</span>
+              </div>
+            ))}
+          </div>
+          <Link className="button" href="/lab">
+            Run the chaos lab
+          </Link>
+        </div>
+      </div>
+
+      {/* Station 4: Observation — activity feed */}
+      <div className="lab-station lab-station--observe">
+        <div className="station-label">
+          <span className="station-num">04</span>
+          <span>Observation: Invariants &amp; Activity</span>
+        </div>
+        <div className="observation-panel">
+          <div className="invariant-checklist">
+            <h2>Ledger invariants</h2>
+            <ul>
+              {INVARIANT_CHECKS.map(([k, label]) => (
+                <li key={k}>{label}</li>
+              ))}
+            </ul>
+          </div>
+          {activity ? <ActivityPanel activity={activity} currency={config.currency} /> : null}
+        </div>
+      </div>
+
+      <div className="lab-footer">
+        <a className="button secondary" href={REPO_URL} rel="noopener noreferrer">
+          Read the source code
+        </a>
+      </div>
+    </div>
   )
 }
