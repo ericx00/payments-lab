@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#151a1f' },
+    { media: '(prefers-color-scheme: light)', color: '#f0f4f8' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1120' },
   ],
 }
 
@@ -32,15 +32,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="wrap">
             <Link className="brand" href="/">
               <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <rect width="32" height="32" rx="7" fill="var(--accent)" />
+                <rect width="32" height="32" rx="4" fill="var(--accent)" />
+                {/* Flask body */}
                 <path
-                  d="M9 22V10h7.5a4.5 4.5 0 0 1 0 9H13"
+                  d="M13 7v7l-4 10a2 2 0 0 0 1.85 2.75h10.3A2 2 0 0 0 23 24l-4-10V7"
                   fill="none"
                   stroke="var(--accent-text)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
+                  strokeWidth="1.8"
                   strokeLinejoin="round"
                 />
+                {/* Flask top rim */}
+                <line x1="11" y1="7" x2="21" y2="7" stroke="var(--accent-text)" strokeWidth="1.8" strokeLinecap="round" />
+                {/* Measurement marks */}
+                <line x1="11.5" y1="20" x2="14" y2="20" stroke="var(--accent-text)" strokeWidth="1" opacity="0.7" />
+                <line x1="10.5" y1="23" x2="14" y2="23" stroke="var(--accent-text)" strokeWidth="1" opacity="0.7" />
               </svg>
               Payments Lab
               <span className="mode-pill">Test mode</span>
